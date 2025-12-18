@@ -1,6 +1,6 @@
 # Agentic Onboarding System (MCP + FastAPI)
 
-A beginner-friendly but fully functional **agentic AI onboarding system** built using:
+A fully functional **agentic AI onboarding system** built using:
 
 - **FastAPI** for API + UI serving
 - **Model Context Protocol (MCP)** for tool-based agent actions
