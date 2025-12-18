@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agentic Onboarding</title>
+
+    <!-- Tailwind (CDN) for quick clean styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      /* small polish */
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    </style>
+  </head>
+
+  <body class="bg-slate-950 text-slate-100 min-h-screen">
+    <div class="max-w-5xl mx-auto px-4 py-10">
+      <header class="flex items-start justify-between gap-6">
+        <div>
+          <h1 class="text-3xl font-semibold tracking-tight">Agentic Onboarding</h1>
+          <p class="text-slate-300 mt-2">
+            Submit customer details and watch the MCP-powered workflow run end-to-end.
+          </p>
+        </div>
+
+        <div class="text-right">
+          <div class="text-xs text-slate-400">API</div>
+          <div class="mono text-sm text-slate-200">POST /onboard</div>
+        </div>
+      </header>
+
+      <main class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+        <!-- Form -->
+        <section class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow">
+          <h2 class="text-lg font-semibold">Customer Input</h2>
+          <p class="text-sm text-slate-300 mt-1">This mimics your onboarding form.</p>
+
+          <form id="onboardForm" class="mt-5 space-y-4">
+            <div>
+              <label class="text-sm text-slate-300">Full Name</label>
+              <input id="full_name" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 outline-none focus:border-slate-600"
+                     placeholder="John Cena" value="John Cena" />
+            </div>
+
+            <div>
+              <label class="text-sm text-slate-300">Email</label>
+              <input id="email" type="email" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 outline-none focus:border-slate-600"
+                     placeholder="john@example.com" value="john@example.com" />
+            </div>
+
+            <div>
+              <label class="text-sm text-slate-300">Company</label>
+              <input id="company" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 outline-none focus:border-slate-600"
+                     placeholder="WWE enterprise" value="WWE enterprise" />
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="text-sm text-slate-300">Plan</label>
+                <select id="plan" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 outline-none focus:border-slate-600">
+                  <option value="free">free</option>
+                  <option value="starter" selected>starter</option>
+                  <option value="pro">pro</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="text-sm text-slate-300">Country</label>
+                <input id="country" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 outline-none focus:border-slate-600"
+                       placeholder="IN" value="IN" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 pt-2">
+              <button id="submitBtn" type="submit"
+                      class="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2 font-semibold">
+                Run Onboarding Agent
+              </button>
+
+              <button id="clearBtn" type="button"
+                      class="rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2">
+                Clear Output
+              </button>
+
+              <div id="status" class="text-sm text-slate-300"></div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Results -->
+        <section class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Agent Output</h2>
+            <span id="badge" class="hidden text-xs px-2 py-1 rounded-full border"></span>
+          </div>
+
+          <!-- Quick summary -->
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-xs text-slate-400">Status</div>
+              <div id="summaryStatus" class="mt-1 font-semibold">—</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-xs text-slate-400">Customer ID</div>
+              <div id="summaryCustomerId" class="mt-1 font-semibold mono">—</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-xs text-slate-400">Steps</div>
+              <div id="summarySteps" class="mt-1 font-semibold">—</div>
+            </div>
+          </div>
+
+          <!-- Steps -->
+          <div class="mt-5">
+            <div class="text-sm text-slate-300 font-semibold">Execution Trace</div>
+            <ol id="stepsList" class="mt-2 space-y-2"></ol>
+          </div>
+
+          <!-- Raw JSON -->
+          <div class="mt-6">
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-slate-300 font-semibold">Raw JSON</div>
+              <button id="copyBtn" class="text-sm rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1">Copy</button>
+            </div>
+            <pre id="jsonOut" class="mt-2 bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-auto text-sm mono text-slate-200">—</pre>
+          </div>
+        </section>
+      </main>
+
+      <footer class="mt-10 text-xs text-slate-500">
+        Tip: try sending the same email twice to see idempotency (CRM created_new flips to false).
+      </footer>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      function setBadge(ok) {
+        const badge = $("badge");
+        badge.classList.remove("hidden");
+        if (ok) {
+          badge.textContent = "SUCCESS";
+          badge.className = "text-xs px-2 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-200";
+        } else {
+          badge.textContent = "FAILED";
+          badge.className = "text-xs px-2 py-1 rounded-full border border-rose-500/40 bg-rose-500/10 text-rose-200";
+        }
+      }
+
+      function renderSteps(steps) {
+        const list = $("stepsList");
+        list.innerHTML = "";
+        (steps || []).forEach((s, idx) => {
+          const li = document.createElement("li");
+          li.className = "bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between";
+          li.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center text-xs text-slate-300 mono">${idx+1}</div>
+              <div class="font-semibold">${s}</div>
+            </div>
+            <div class="text-xs text-slate-400">done</div>
+          `;
+          list.appendChild(li);
+        });
+      }
+
+      function renderSummary(data) {
+        $("summaryStatus").textContent = data?.ok ? "OK" : "ERROR";
+        $("summaryCustomerId").textContent = data?.customer_id || "—";
+        $("summarySteps").textContent = (data?.steps?.length ?? 0).toString();
+      }
+
+      function renderJSON(data) {
+        $("jsonOut").textContent = JSON.stringify(data, null, 2);
+      }
+
+      function clearOutput() {
+        $("badge").classList.add("hidden");
+        $("summaryStatus").textContent = "—";
+        $("summaryCustomerId").textContent = "—";
+        $("summarySteps").textContent = "—";
+        $("stepsList").innerHTML = "";
+        $("jsonOut").textContent = "—";
+        $("status").textContent = "";
+      }
+
+      $("clearBtn").addEventListener("click", clearOutput);
+
+      $("copyBtn").addEventListener("click", async () => {
+        const text = $("jsonOut").textContent;
+        if (text && text !== "—") {
+          await navigator.clipboard.writeText(text);
+          $("status").textContent = "Copied JSON to clipboard.";
+          setTimeout(() => ($("status").textContent = ""), 1500);
+        }
+      });
+
+      $("onboardForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("status").textContent = "Running agent...";
+        $("submitBtn").disabled = true;
+
+        const payload = {
+          full_name: $("full_name").value.trim(),
+          email: $("email").value.trim(),
+          company: $("company").value.trim(),
+          plan: $("plan").value,
+          country: $("country").value.trim() || null,
+        };
+
+        try {
+          const res = await fetch("/onboard", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json();
+          setBadge(!!data.ok);
+          renderSummary(data);
+          renderSteps(data.steps);
+          renderJSON(data);
+
+          $("status").textContent = data.ok ? "Done." : "Completed with errors.";
+        } catch (err) {
+          setBadge(false);
+          $("status").textContent = "Request failed. Check server logs.";
+          renderJSON({ error: String(err) });
+        } finally {
+          $("submitBtn").disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
